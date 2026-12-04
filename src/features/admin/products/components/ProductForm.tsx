@@ -180,6 +180,13 @@ export function ProductForm({ defaultValues, submitLabel, isSaving, onSubmit }: 
                 />
               )}
             />
+            <TextField
+              name="imageUrl"
+              label="Image URL"
+              inputMode="url"
+              placeholder="/images/products/my-product.jpg"
+              description="Optional. Without a photo the illustration is shown."
+            />
             <TextField name="compatibility" label="Fits" placeholder="Cars with a Type 2 port" description="Shown on cards and the product page." />
             <TextField name="shortDescription" label="Short description" description="One sentence for product cards." className="sm:col-span-2" />
             <Field data-invalid={!!errors.description} className="sm:col-span-2">

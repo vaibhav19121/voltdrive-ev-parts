@@ -15,14 +15,14 @@ export function BrandGrid({ facets }: { facets: ProductListResponse['facets'] | 
               <li key={brand.value}>
                 <Link
                   to={catalogHref(paths.products, { brand: brand.value })}
-                  className="flex h-full items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary hover:bg-primary/5"
+                  className="flex h-full items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-muted/60"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted font-heading text-lg font-bold" aria-hidden>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted font-heading text-lg font-medium text-muted-foreground" aria-hidden>
                     {brand.value[0]}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{brand.value}</span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-xs text-muted-foreground tabular-nums">
                       {brand.count} {brand.count === 1 ? 'product' : 'products'}
                     </span>
                   </span>

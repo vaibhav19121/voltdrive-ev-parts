@@ -1,6 +1,6 @@
 # EV E-commerce Web App — Feature-Based React Folder Structure
 
-A scalable frontend architecture for an electric-vehicle (EV) commerce platform with a customer storefront, admin panel, product and order management, user management, analytics, customer chatbot, and service appointment booking.
+A scalable frontend architecture for an electric-vehicle (EV) parts and accessories store with a customer storefront, admin panel, product and order management, user management, analytics, customer chatbot, and service appointment booking.
 
 ## 1. Recommended stack
 
@@ -77,26 +77,26 @@ ev-commerce/
 │   │   ├── home/
 │   │   │   ├── components/
 │   │   │   │   ├── HeroSection.tsx
-│   │   │   │   ├── FeaturedVehicles.tsx
+│   │   │   │   ├── ProductRail.tsx
 │   │   │   │   └── BenefitsSection.tsx
 │   │   │   └── pages/HomePage.tsx
 │   │   │
 │   │   ├── catalog/
 │   │   │   ├── api/catalog.api.ts
 │   │   │   ├── components/
-│   │   │   │   ├── VehicleCard.tsx
-│   │   │   │   ├── VehicleGrid.tsx
-│   │   │   │   ├── VehicleFilters.tsx
+│   │   │   │   ├── ProductCard.tsx
+│   │   │   │   ├── ProductGrid.tsx
+│   │   │   │   ├── CatalogFilters.tsx
 │   │   │   │   └── SortSelect.tsx
-│   │   │   ├── hooks/useVehicles.ts
+│   │   │   ├── hooks/useProducts.ts
 │   │   │   ├── types/catalog.types.ts
 │   │   │   └── pages/CatalogPage.tsx
 │   │   │
 │   │   ├── product-details/
 │   │   │   ├── api/product-details.api.ts
 │   │   │   ├── components/
-│   │   │   │   ├── VehicleGallery.tsx
-│   │   │   │   ├── VehicleSpecifications.tsx
+│   │   │   │   ├── ProductGallery.tsx
+│   │   │   │   ├── ProductSpecifications.tsx
 │   │   │   │   ├── BatteryAndRange.tsx
 │   │   │   │   ├── ChargingInformation.tsx
 │   │   │   │   └── ProductOverview.tsx
@@ -279,9 +279,10 @@ Suggested route map:
 | Route | Access | Feature |
 |---|---|---|
 | `/` | Public | Home |
-| `/vehicles` | Public | Vehicle catalog |
-| `/vehicles/:vehicleId` | Public | Vehicle details |
-| `/login`, `/register` | Guest | Authentication |
+| `/products` | Public | Product catalogue (EV parts, chargers, batteries, accessories) |
+| `/products/:productId` | Public | Product details |
+| `/favorites`, `/compare` | Public | Shortlist and side-by-side comparison (stored in the browser) |
+| `/login`, `/register`, `/forgot-password` | Guest | Authentication |
 | `/cart`, `/checkout` | Customer | Purchase flow |
 | `/account` | Customer | Profile |
 | `/account/orders` | Customer | Customer order history |
@@ -289,9 +290,9 @@ Suggested route map:
 | `/service/book` | Customer | Book a service |
 | `/account/appointments` | Customer | Appointment history |
 | `/admin` | Admin | Dashboard |
-| `/admin/users` | Admin | User management |
-| `/admin/products` | Admin | Product management |
-| `/admin/orders` | Admin | Order management |
+| `/admin/users`, `/admin/users/:userId` | Admin | User management |
+| `/admin/products`, `/admin/products/new`, `/admin/products/:productId/edit` | Admin | Product management |
+| `/admin/orders`, `/admin/orders/:orderId` | Admin | Order management |
 | `/admin/appointments` | Admin / service staff | Appointment management |
 | `/admin/analytics` | Admin / analyst | Analytics |
 | `/admin/settings` | Admin | Platform settings |
@@ -313,7 +314,7 @@ Install shadcn/ui and add only the components actually used. Suggested mapping:
 | Analytics | `card`, `tabs`; render charts with Recharts |
 | Chatbot | `sheet` or `popover`, `scroll-area`, `avatar`, `button`, `textarea` |
 
-Use shadcn/ui primitives as the base and compose feature-level components such as `VehicleCard`, `UsersTable`, and `AppointmentCalendar`. Do not put business logic into the shared `ui/` directory.
+Use shadcn/ui primitives as the base and compose feature-level components such as `ProductCard`, `UsersTable`, and `AppointmentCalendar`. Do not put business logic into the shared `ui/` directory.
 
 ## 5. Feature responsibilities
 
@@ -348,21 +349,21 @@ Use shadcn/ui primitives as the base and compose feature-level components such a
 - Keep payment status separate from fulfillment status.
 
 ### Analytics
-- Start with revenue, order count, average order value, conversion rate, customer growth, and best-selling vehicles.
+- Start with revenue, order count, average order value, customer growth, repeat-customer rate and best-selling products. (Conversion rate needs storefront visit tracking, which isn't collected yet.)
 - Add date-range and product/category filters.
 - Define metrics centrally with the backend/data team so dashboard totals match operational reports.
 - Use aggregated API endpoints; do not download every order to the browser and calculate company-wide metrics there.
 
 ### Chatbot
 - Provide a floating launcher on customer-facing pages.
-- Support FAQs, vehicle discovery, product/specification questions, order-status lookup, and service-booking guidance.
+- Support FAQs, product discovery, product/specification questions, order-status lookup, and service-booking guidance.
 - Require authentication before showing personal order or appointment information.
 - The frontend should call a backend chatbot endpoint; keep LLM/API secrets on the server.
 - Render messages as text by default. Sanitize any supported rich content and never execute model-generated HTML.
 - Provide human-support escalation and a clear fallback when the assistant cannot answer.
 
 ### Service appointment booking
-- Let customers select a vehicle, service type, service center, date, and available time slot.
+- Let customers enter their vehicle details, then select a service type, service center, date, and available time slot.
 - Fetch available slots from the server and revalidate availability when the user confirms.
 - Prevent double booking with a server-side atomic reservation/constraint.
 - Show booking confirmation, cancellation/rescheduling rules, and appointment history.
@@ -407,31 +408,45 @@ Conventions:
 9. Use route-level lazy loading for admin and other large feature areas.
 10. Add loading, empty, error, and permission-denied states to every data-driven page.
 
-## 7. Example API contract
+## 7. API contract (as built)
 
-The frontend architecture assumes a backend with endpoints similar to these. Adjust names and payloads to the actual backend.
+The Spring Boot backend in the repository root implements these. Swagger UI (`/swagger-ui.html`) has the payloads.
+Conventions: JSON bodies without a wrapper; errors are `{message, code?, fieldErrors?}` with dotted field paths
+(`specs.0.label`); lists are `{items, page, pageSize, total}` with 1-based pages; ids are strings; enums are lowercase
+snake_case. `POST /api/orders` and `POST /api/appointments` accept an `Idempotency-Key` header.
 
 ```text
 Auth
 POST   /api/auth/register
 POST   /api/auth/login
-POST   /api/auth/refresh
+POST   /api/auth/refresh            (HttpOnly rotating refresh cookie)
 POST   /api/auth/logout
+POST   /api/auth/forgot-password    (always 200; no email sending yet)
 GET    /api/auth/me
 
 Catalog
-GET    /api/vehicles
-GET    /api/vehicles/:vehicleId
+GET    /api/products
+GET    /api/products/:productId
 
 Cart and checkout
 GET    /api/cart
+POST   /api/cart/items
+PATCH  /api/cart/items/:lineId
+DELETE /api/cart/items/:lineId
+PUT    /api/cart/promo
+DELETE /api/cart/promo
 POST   /api/orders
 GET    /api/orders/:orderId
+POST   /api/orders/:orderId/payment          (retry payment)
+POST   /api/payments/:sessionId/simulate     (development payment simulator)
 
 Customer
 GET    /api/users/me
 PATCH  /api/users/me
 GET    /api/users/me/orders
+
+Admin dashboard
+GET    /api/admin/dashboard
 
 Admin users
 GET    /api/admin/users
@@ -444,31 +459,34 @@ GET    /api/admin/products
 POST   /api/admin/products
 GET    /api/admin/products/:productId
 PATCH  /api/admin/products/:productId
-DELETE /api/admin/products/:productId
+DELETE /api/admin/products/:productId        (drafts that were never ordered)
 
 Admin orders
 GET    /api/admin/orders
 GET    /api/admin/orders/:orderId
 PATCH  /api/admin/orders/:orderId/status
 
-Analytics
+Analytics (admin, analyst; ?from&to&category&interval=day|week|month)
 GET    /api/admin/analytics/overview
 GET    /api/admin/analytics/revenue
 GET    /api/admin/analytics/products
 GET    /api/admin/analytics/customers
 
 Service appointments
+GET    /api/service-types
 GET    /api/service-centers
 GET    /api/service-centers/:centerId/slots
 POST   /api/appointments
 GET    /api/appointments/me
 PATCH  /api/appointments/:appointmentId/cancel
-GET    /api/admin/appointments
+PATCH  /api/appointments/:appointmentId/reschedule
+GET    /api/admin/appointments                (admin, service staff)
 PATCH  /api/admin/appointments/:appointmentId/status
 
-Chatbot
+Chatbot (guests allowed)
 POST   /api/chat/sessions
 POST   /api/chat/sessions/:sessionId/messages
+POST   /api/chat/sessions/:sessionId/messages/stream   (server-sent events: start, delta*, message)
 ```
 
 ## 8. Security and production considerations

@@ -31,6 +31,7 @@ export const queryKeys = {
       list: (params: object) => ['admin', 'appointments', 'list', params] as const,
     },
     dashboard: (days: number) => ['admin', 'dashboard', days] as const,
+    analytics: (report: string, filters: object) => ['admin', 'analytics', report, filters] as const,
     users: {
       all: ['admin', 'users'] as const,
       list: (params: object) => ['admin', 'users', 'list', params] as const,

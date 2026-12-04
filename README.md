@@ -1,78 +1,49 @@
-# React + TypeScript + Vite
+# VoltDrive EV Parts: storefront and admin
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + TypeScript + Vite. TanStack Query for server state, Zustand for client state, shadcn/ui, Recharts.
+The code is organised by feature (`src/features/*`). See `ev-commerce-feature-based-architecture.md` for the
+architecture and `IMPLEMENTATION_PLAN.md` for the plan this code follows.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env.local     # then edit as needed
+npm run dev                    # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Mocks or the real backend, feature by feature
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The in-browser mock API (MSW, `src/mocks`) can answer some features while the Spring Boot backend answers the rest.
+`VITE_MOCKED_FEATURES` decides which:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Value | Effect |
+| ----- | ------ |
+| `all` | Everything mocked; no backend needed. Demo accounts are shown on the sign-in page (password `Password@123`). |
+| `none` | Everything goes to the backend through the Vite proxy (`/api` → `VITE_API_PROXY_TARGET`, default `http://localhost:8080`). |
+| `chat,admin-analytics` | Only those features are mocked. |
 
-```
+Feature names: `auth`, `catalog`, `cart`, `orders`, `account`, `service`, `chat`, `admin-dashboard`, `admin-users`,
+`admin-products`, `admin-orders`, `admin-appointments`, `admin-analytics`.
+
+When `auth` is real but another feature is mocked, the mock trusts the backend's JWT for identity (development only).
+Mock data lives in `localStorage`; clear the site data to reset it.
+
+The backend has no demo users. Sign up for a customer account, and set `ADMIN_EMAIL` / `ADMIN_PASSWORD` on the
+backend to create the first admin (see `../RUN.md`).
+
+## Scripts
+
+| Command | What it does |
+| ------- | ------------ |
+| `npm run dev` | Dev server with HMR |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests (Vitest): URL params, formatting, mock switch |
+
+## Deploying
+
+`vercel.json` serves the SPA. Add a Vercel rewrite from `/api/*` to the backend's public URL and keep
+`VITE_API_BASE_URL=/api`: the API then stays same-origin, so the `SameSite=Strict` refresh cookie works and no CORS
+setup is needed. (Pointing `VITE_API_BASE_URL` at another origin would need CORS on the backend and a `SameSite=None`
+cookie.)

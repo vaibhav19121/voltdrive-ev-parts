@@ -48,7 +48,7 @@ export function QuickViewDialog({ productId, open, onOpenChange }: QuickViewDial
           </>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2">
-            <ProductImage icon={productIcons[product.icon]} tint={product.tint} title={product.name} className="border" />
+            <ProductImage icon={productIcons[product.icon]} tint={product.tint} src={product.imageUrl} title={product.name} className="border" />
             <div className="space-y-4">
               <DialogHeader className="space-y-1 text-left">
                 <p className="text-xs text-muted-foreground">

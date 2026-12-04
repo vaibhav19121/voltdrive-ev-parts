@@ -27,7 +27,7 @@ export function ChatBlocks({ blocks }: { blocks: ChatBlock[] }) {
                   isSafeInternalPath(`/products/${p.id}`) ? (
                     <li key={p.id}>
                       <Link to={`/products/${encodeURIComponent(p.id)}`} onClick={close} className={`${card} flex items-center gap-3 hover:bg-muted/50`}>
-                        <ProductImage icon={productIcons[p.icon] ?? Package} tint={p.tint} title="" className="w-14 shrink-0" />
+                        <ProductImage icon={productIcons[p.icon] ?? Package} tint={p.tint} src={p.imageUrl} title="" className="w-14 shrink-0" />
                         <span className="min-w-0 text-sm">
                           <span className="block truncate font-medium">{p.name}</span>
                           <span className="block text-xs text-muted-foreground">

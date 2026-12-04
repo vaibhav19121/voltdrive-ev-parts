@@ -1,6 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig, isAxiosError } from 'axios'
 import { env } from '@/app/config/env'
 import type { ApiErrorBody } from '@/shared/types/api.types'
+import { ApiRequestError } from './event-stream'
 
 /**
  * Access token lives in memory only (never localStorage). The long-lived refresh
@@ -14,6 +15,13 @@ export const authSession = {
   getToken: () => accessToken,
   setToken: (token: string | null) => {
     accessToken = token
+  },
+  /** Gets a new access token from the refresh cookie (for requests made outside axios, like streams). */
+  refresh: async () => {
+    const token = await refreshAccessToken()
+    accessToken = token
+    if (!token) onSessionExpired?.()
+    return token
   },
   /** Called when a refresh fails, so the auth feature can clear user state. */
   onExpired: (handler: () => void) => {
@@ -51,7 +59,22 @@ async function refreshAccessToken(): Promise<string | null> {
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // With no backend behind /api, the SPA fallback (Vite dev server or the Vercel
+    // rewrite) answers with index.html and a 200. Treat that as a failed request
+    // instead of handing an HTML string to code that expects JSON.
+    const contentType = String(response.headers['content-type'] ?? '')
+    if (typeof response.data === 'string' && contentType.includes('text/html')) {
+      throw new AxiosError(
+        `Expected JSON from ${response.config.url} but got HTML. Is the API running, or should VITE_ENABLE_MOCKS be true?`,
+        AxiosError.ERR_BAD_RESPONSE,
+        response.config,
+        response.request,
+        response,
+      )
+    }
+    return response
+  },
   async (error: AxiosError) => {
     const config = error.config as RetriableConfig | undefined
     const isAuthPath = AUTH_PATHS_WITHOUT_REFRESH.some((p) => config?.url?.startsWith(p))
@@ -74,6 +97,7 @@ apiClient.interceptors.response.use(
 
 /** Extracts a user-facing message from any thrown API error. */
 export function getErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.') {
+  if (error instanceof ApiRequestError) return error.body?.message ?? error.message
   if (isAxiosError<ApiErrorBody>(error)) {
     if (error.response?.data?.message) return error.response.data.message
     if (!error.response) return 'Unable to reach the server. Check your connection.'
@@ -83,9 +107,11 @@ export function getErrorMessage(error: unknown, fallback = 'Something went wrong
 }
 
 export function getFieldErrors(error: unknown): Record<string, string> | undefined {
+  if (error instanceof ApiRequestError) return error.body?.fieldErrors
   return isAxiosError<ApiErrorBody>(error) ? error.response?.data?.fieldErrors : undefined
 }
 
 export function getErrorStatus(error: unknown): number | undefined {
+  if (error instanceof ApiRequestError) return error.status
   return isAxiosError(error) ? error.response?.status : undefined
 }

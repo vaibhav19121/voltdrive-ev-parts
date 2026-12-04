@@ -17,7 +17,24 @@ const localMessage = (text: string): ChatMessage => ({
 
 export function useChat() {
   const { user } = useAuth()
-  const { sessionId, messages, startSession, replaceSession, append, update } = useChatStore()
+  const { sessionId, messages, startSession, replaceSession, append, update, remove } = useChatStore()
+
+  /** Streamed text grows one assistant bubble; the final message then replaces it. */
+  const streamReply = (id: string, payload: SendMessagePayload) =>
+    chatbotApi.stream(id, payload, {
+      onDelta: (messageId, text) => {
+        const existing = useChatStore.getState().messages.find((m) => m.id === messageId)
+        if (existing) update(messageId, { text: existing.text + text })
+        else append({ id: messageId, role: 'assistant', text, createdAt: new Date().toISOString(), streaming: true })
+      },
+    })
+
+  const showFinal = (message: ChatMessage) => {
+    if (useChatStore.getState().messages.some((m) => m.id === message.id)) update(message.id, { ...message, streaming: undefined })
+    else append(message)
+  }
+
+  const dropPartial = () => useChatStore.getState().messages.filter((m) => m.streaming).forEach((m) => remove(m.id))
 
   const start = useMutation({
     mutationFn: chatbotApi.startSession,
@@ -28,20 +45,24 @@ export function useChat() {
     mutationFn: async ({ payload }: { payload: SendMessagePayload; localId: string }) => {
       let id = useChatStore.getState().sessionId ?? (await start.mutateAsync()).sessionId
       try {
-        return await chatbotApi.send(id, payload)
+        return await streamReply(id, payload)
       } catch (error) {
         // The server dropped the session (expired or sign-in changed): open a new one, keep the transcript, retry once.
+        // These errors arrive before the stream opens, so nothing partial is on screen.
         if (!isExpired(error)) throw error
         id = (await chatbotApi.startSession()).sessionId
         replaceSession(id, user?.id ?? null)
-        return chatbotApi.send(id, payload)
+        return streamReply(id, payload)
       }
     },
-    onSuccess: (response, { localId }) => {
+    onSuccess: (message, { localId }) => {
       update(localId, { status: undefined })
-      append(...response.messages)
+      showFinal(message)
     },
-    onError: (_error, { localId }) => update(localId, { status: 'failed' }),
+    onError: (_error, { localId }) => {
+      dropPartial()
+      update(localId, { status: 'failed' })
+    },
   })
 
   const dispatch = (text: string, payload: SendMessagePayload) => {

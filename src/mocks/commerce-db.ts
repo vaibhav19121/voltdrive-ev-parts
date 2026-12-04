@@ -23,6 +23,7 @@ function toLine(orderId: string, index: number, product: Product, quantity: numb
     category: product.category,
     icon: product.icon,
     tint: product.tint,
+    imageUrl: product.imageUrl ?? null,
     quantity,
     unitPrice: product.price,
     lineTotal: product.price * quantity,

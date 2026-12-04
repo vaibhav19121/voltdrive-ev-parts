@@ -11,7 +11,7 @@ export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number]
 export const SORT_OPTIONS = ['popular', 'price_asc', 'price_desc', 'top_rated', 'newest'] as const
 export type ProductSort = (typeof SORT_OPTIONS)[number]
 
-/** Illustration keys; the client maps each to an icon (no product photos in the demo). */
+/** Illustration keys; the client maps each to an icon, shown when a product has no photo. */
 export const PRODUCT_ICONS = [
   'helmet', 'cover', 'mat', 'seat', 'phone', 'lock', 'light', 'cleaning',
   'battery', 'battery-pack', 'charger', 'cable', 'adapter', 'station',
@@ -38,6 +38,8 @@ export interface ProductSummary {
   icon: ProductIcon
   /** Accent colour for the illustration (derived from the category). */
   tint: string
+  /** Product photo URL. When missing (or it fails to load) the icon illustration is shown instead. */
+  imageUrl?: string | null
   createdAt: ISODateString
 }
 

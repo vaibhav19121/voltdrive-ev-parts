@@ -10,9 +10,9 @@ const demoAccounts = [
   { label: 'Analyst', email: 'analyst@voltdrive.dev' },
 ]
 
-/** Only rendered while the mock API is on, so demo credentials never ship against a real backend. */
+/** Only rendered while sign-in is mocked, so demo credentials never ship against a real backend. */
 export function DemoAccounts({ onPick }: { onPick: (email: string, password: string) => void }) {
-  if (!env.enableMocks) return null
+  if (!env.isMocked('auth')) return null
   return (
     <div className="space-y-2 rounded-lg border border-dashed p-3">
       <p className="text-xs text-muted-foreground">

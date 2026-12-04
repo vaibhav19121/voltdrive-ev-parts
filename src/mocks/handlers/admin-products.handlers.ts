@@ -17,6 +17,7 @@ function toSummary(p: AdminProduct): AdminProductSummary {
     category: p.category,
     icon: p.icon,
     tint: p.tint,
+    imageUrl: p.imageUrl ?? null,
     status: p.status,
     price: p.price,
     currency: p.currency,

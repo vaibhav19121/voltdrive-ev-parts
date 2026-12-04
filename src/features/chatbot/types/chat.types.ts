@@ -11,7 +11,7 @@ export const CHAT_MAX_LENGTH = 500
  * The assistant never sends HTML; `text` is always rendered as plain text.
  */
 export type ChatBlock =
-  | { type: 'products'; products: { id: ID; name: string; brand: string; icon: ProductIcon; tint: string; price: number; currency: string }[] }
+  | { type: 'products'; products: { id: ID; name: string; brand: string; icon: ProductIcon; tint: string; imageUrl?: string | null; price: number; currency: string }[] }
   | {
       type: 'orders'
       orders: { id: ID; createdAt: ISODateString; summary: string; paymentStatus: PaymentStatus; fulfillmentStatus: FulfillmentStatus }[]
@@ -31,6 +31,13 @@ export interface ChatMessage {
   suggestions?: string[]
   /** Client-only: delivery state of a user message. */
   status?: 'sending' | 'failed'
+  /** Client-only: an assistant reply that is still arriving. */
+  streaming?: boolean
+}
+
+export interface ChatStreamHandlers {
+  /** More text for the reply with this id. */
+  onDelta: (messageId: string, text: string) => void
 }
 
 export interface ChatSession {
@@ -42,8 +49,4 @@ export interface SendMessagePayload {
   text?: string
   /** Explicit hand-off request from the "Talk to a person" button. */
   action?: 'escalate'
-}
-
-export interface SendMessageResponse {
-  messages: ChatMessage[]
 }

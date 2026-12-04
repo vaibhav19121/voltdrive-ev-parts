@@ -16,12 +16,13 @@ interface AddToCartButtonProps {
   availability: Availability
   quantity?: number
   size?: ComponentProps<typeof Button>['size']
+  variant?: ComponentProps<typeof Button>['variant']
   className?: string
   /** Called after a successful add (e.g. to close a quick-view dialog). */
   onAdded?: () => void
 }
 
-export function AddToCartButton({ productId, productName, availability, quantity = 1, size = 'lg', className, onAdded }: AddToCartButtonProps) {
+export function AddToCartButton({ productId, productName, availability, quantity = 1, size = 'lg', variant, className, onAdded }: AddToCartButtonProps) {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -50,7 +51,7 @@ export function AddToCartButton({ productId, productName, availability, quantity
   }
 
   return (
-    <Button size={size} className={cn('w-full', size === 'lg' && 'h-11', className)} disabled={outOfStock || addToCart.isPending} onClick={handleClick}>
+    <Button size={size} variant={variant} className={cn('w-full', size === 'lg' && 'h-11', className)} disabled={outOfStock || addToCart.isPending} onClick={handleClick}>
       <ShoppingCart data-icon="inline-start" />
       {addToCart.isPending ? 'Adding…' : label}
     </Button>

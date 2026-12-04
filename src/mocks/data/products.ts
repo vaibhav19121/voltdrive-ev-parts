@@ -1,5 +1,6 @@
 import type { Product, ProductCategory, ProductIcon } from '@/features/catalog/types/catalog.types'
 import { categoryTints } from '@/features/catalog/catalog.constants'
+import { productImages } from './product-images'
 
 /**
  * Fictional parts catalogue for the mock backend. Brands and products are
@@ -31,6 +32,7 @@ function group(category: ProductCategory, seeds: Seed[]) {
       currency: 'INR',
       compareAtPrice: compareAtPrice ?? null,
       tint: categoryTints[category],
+      imageUrl: productImages[seed.id] ?? null,
       sku: `VD-${SKU_PREFIX[category]}-${101 + i}`,
       createdAt: new Date(NOW - daysAgo * 86_400_000).toISOString(),
     } satisfies Product,

@@ -15,7 +15,7 @@ export function SectionHeading({ id, title, description, viewAll, children }: Se
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="space-y-1">
-        <h2 id={id} className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h2 id={id} className="font-heading text-2xl font-medium tracking-tight sm:text-3xl">
           {title}
         </h2>
         {description && <p className="text-muted-foreground">{description}</p>}

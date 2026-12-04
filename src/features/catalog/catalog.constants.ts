@@ -2,10 +2,10 @@ import type { Availability, ProductCategory, ProductSort } from './types/catalog
 
 export const categoryLabels: Record<ProductCategory, string> = {
   accessories: 'Accessories',
-  batteries: 'Battery',
+  batteries: 'Batteries',
   chargers: 'Chargers',
-  'charging-stations': 'Charging Station',
-  'spare-parts': 'Spare Parts',
+  'charging-stations': 'Charging stations',
+  'spare-parts': 'Spare parts',
 }
 
 export const categoryDescriptions: Record<ProductCategory, string> = {
@@ -21,7 +21,7 @@ export const categoryTints: Record<ProductCategory, string> = {
   accessories: '#13867a',
   batteries: '#1f5fa8',
   chargers: '#b8860b',
-  'charging-stations': '#6b3fa0',
+  'charging-stations': '#3f6f8a',
   'spare-parts': '#4b5057',
 }
 

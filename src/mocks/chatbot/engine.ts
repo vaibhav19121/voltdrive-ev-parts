@@ -61,7 +61,7 @@ function findProduct(text: string, products: Product[]) {
 
 const productBlock = (list: Product[]): ChatBlock => ({
   type: 'products',
-  products: list.map((p) => ({ id: p.id, name: p.name, brand: p.brand, icon: p.icon, tint: p.tint, price: p.price, currency: p.currency })),
+  products: list.map((p) => ({ id: p.id, name: p.name, brand: p.brand, icon: p.icon, tint: p.tint, imageUrl: p.imageUrl ?? null, price: p.price, currency: p.currency })),
 })
 
 const FAQ: { match: RegExp[]; reply: Reply }[] = [

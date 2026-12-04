@@ -70,6 +70,7 @@ export function buildCart(stored: StoredCart): Cart {
       category: product.category,
       icon: product.icon,
       tint: product.tint,
+      imageUrl: product.imageUrl ?? null,
       quantity: line.quantity,
       unitPrice: product.price,
       lineTotal: product.price * line.quantity,

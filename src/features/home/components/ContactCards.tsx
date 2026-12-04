@@ -5,16 +5,16 @@ import { paths } from '@/app/router/paths'
 import { SectionHeading } from './SectionHeading'
 
 export function ContactCards() {
-  const cardClass = 'flex h-full items-start gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-primary hover:bg-primary/5'
-  const iconClass = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary'
+  const cardClass = 'flex h-full items-start gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-foreground/20 hover:bg-muted/60'
+  const iconClass = 'mt-0.5 flex shrink-0 text-muted-foreground'
   return (
     <section aria-labelledby="contact-h" className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <SectionHeading id="contact-h" title="Get in touch" description={`We’re around ${SUPPORT.hours}.`} />
+      <SectionHeading id="contact-h" title="Contact us" description={`Phone and email support, ${SUPPORT.hours}`} />
       <ul className="grid gap-4 md:grid-cols-3">
         <li>
           <Link to={paths.serviceBook} className={cardClass}>
             <span className={iconClass}>
-              <MapPin className="size-5" aria-hidden />
+              <MapPin className="size-[18px]" strokeWidth={1.5} aria-hidden />
             </span>
             <span>
               <span className="block font-medium">Visit a centre</span>
@@ -25,7 +25,7 @@ export function ContactCards() {
         <li>
           <a href={SUPPORT.phoneHref} className={cardClass}>
             <span className={iconClass}>
-              <Phone className="size-5" aria-hidden />
+              <Phone className="size-[18px]" strokeWidth={1.5} aria-hidden />
             </span>
             <span>
               <span className="block font-medium">Call us</span>
@@ -36,7 +36,7 @@ export function ContactCards() {
         <li>
           <a href={`mailto:${SUPPORT.email}`} className={cardClass}>
             <span className={iconClass}>
-              <Mail className="size-5" aria-hidden />
+              <Mail className="size-[18px]" strokeWidth={1.5} aria-hidden />
             </span>
             <span>
               <span className="block font-medium">Email us</span>

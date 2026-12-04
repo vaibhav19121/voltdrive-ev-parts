@@ -62,6 +62,7 @@ function Details({ product }: { product: Product }) {
           <ProductImage
             icon={productIcons[product.icon]}
             tint={product.tint}
+            src={product.imageUrl}
             title={product.name}
             className="rounded-2xl border bg-card"
           />

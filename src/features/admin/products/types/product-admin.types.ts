@@ -16,7 +16,7 @@ export interface AdminProduct extends Product {
 
 export type AdminProductSummary = Pick<
   AdminProduct,
-  'id' | 'sku' | 'name' | 'brand' | 'category' | 'icon' | 'tint' | 'status' | 'price' | 'currency' | 'availability' | 'stock' | 'unitsSold' | 'updatedAt'
+  'id' | 'sku' | 'name' | 'brand' | 'category' | 'icon' | 'tint' | 'imageUrl' | 'status' | 'price' | 'currency' | 'availability' | 'stock' | 'unitsSold' | 'updatedAt'
 >
 
 /** Writable fields. Ratings, sales and the illustration tint are computed by the server. */

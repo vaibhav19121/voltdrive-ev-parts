@@ -112,7 +112,7 @@ export function ComparePage() {
                     {v ? (
                       <div className="space-y-2">
                         <div className="relative">
-                          <ProductImage icon={productIcons[v.icon]} tint={v.tint} title="" className="border" />
+                          <ProductImage icon={productIcons[v.icon]} tint={v.tint} src={v.imageUrl} title="" className="border" />
                           <Button variant="secondary" size="icon-xs" className="absolute top-2 right-2 rounded-full" aria-label={`Remove ${v.name}`} onClick={() => toggle(id)}>
                             <X />
                           </Button>

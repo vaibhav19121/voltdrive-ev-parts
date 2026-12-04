@@ -19,6 +19,17 @@ const optionalNum = (opts: { min?: number } = {}) => {
   return z.preprocess(emptyToNull, schema.nullable())
 }
 
+/** A photo URL (https://…) or a path on this site (/images/…); blank means "no photo". */
+const imageUrl = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? null : typeof v === 'string' ? v.trim() : v),
+  z
+    .string()
+    .max(500)
+    .regex(/^(https?:\/\/|\/)\S+$/, 'Use a full https:// URL or a path starting with /.')
+    .nullable()
+    .optional(),
+)
+
 const lines = (label: string, max: number) =>
   z.array(z.string().trim().min(1).max(120)).max(max, `Up to ${max} ${label}.`)
 
@@ -34,6 +45,7 @@ export const productInputSchema = z
     brand: z.string().trim().min(2, 'Enter a brand.').max(40),
     category: z.enum(PRODUCT_CATEGORIES, { error: 'Choose a category.' }),
     icon: z.enum(PRODUCT_ICONS, { error: 'Choose an illustration.' }),
+    imageUrl,
     status: z.enum(PRODUCT_STATUSES),
     price: num('a price', { min: 1, int: true }),
     compareAtPrice: optionalNum({ min: 0 }),

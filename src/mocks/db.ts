@@ -105,6 +105,20 @@ export const db = {
       write(USERS_KEY, users)
       return record
     },
+    /**
+     * Mirrors a user signed in through the real backend, so features that are still
+     * mocked can serve them. Keyed by the backend's user id; name and role follow the token.
+     */
+    mirrorExternal: (data: Pick<MockUserRecord, 'id' | 'email' | 'name' | 'role'>) => {
+      const existing = users.find((u) => u.id === data.id)
+      if (existing && existing.name === data.name && existing.role === data.role) return existing
+      const record: MockUserRecord = existing
+        ? { ...existing, ...data }
+        : { ...data, password: '', status: 'active', createdAt: new Date().toISOString() }
+      users = existing ? users.map((u) => (u.id === data.id ? record : u)) : [...users, record]
+      write(USERS_KEY, users)
+      return record
+    },
   },
   tokens: {
     issue: (userId: string) => {

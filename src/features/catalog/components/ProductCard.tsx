@@ -26,7 +26,7 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
   return (
     <article
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring/50',
+        'group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-foreground/20 focus-within:ring-2 focus-within:ring-ring/50',
         className,
       )}
       onMouseEnter={() => prefetch(product.id)}
@@ -35,11 +35,12 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
         <ProductImage
           icon={productIcons[product.icon]}
           tint={product.tint}
+          src={product.imageUrl}
           title=""
-          className="rounded-none transition-transform duration-300 group-hover:scale-[1.03]"
+          className="rounded-none"
         />
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
-          {off > 0 && <Badge className="bg-red-600 text-white">−{off}%</Badge>}
+          {off > 0 && <Badge className="bg-foreground text-background tabular-nums">−{off}%</Badge>}
           {product.availability !== 'in_stock' && <AvailabilityBadge availability={product.availability} />}
         </div>
         {/* Above the card's full-size link (z-10). Visible on hover/focus with a pointer, always on touch. */}
@@ -73,7 +74,7 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
               <span className="sr-only"> reviews</span>)
             </span>
           </div>
-          <h3 className="font-heading leading-snug font-semibold">
+          <h3 className="font-heading leading-snug font-medium">
             <Link to={paths.productDetails(product.id)} onFocus={() => prefetch(product.id)} className="outline-none after:absolute after:inset-0">
               {product.name}
             </Link>
@@ -81,7 +82,7 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
           <p className="line-clamp-2 text-sm text-muted-foreground">{product.shortDescription}</p>
         </div>
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <CircleCheck className="mt-px size-3.5 shrink-0 text-primary" aria-hidden />
+          <CircleCheck className="mt-px size-3.5 shrink-0" aria-hidden />
           <span>
             <span className="sr-only">Fits: </span>
             {product.compatibility}
@@ -90,7 +91,7 @@ export function ProductCard({ product, className }: { product: ProductSummary; c
         <div className="mt-auto space-y-3">
           <PriceTag price={product.price} compareAtPrice={product.compareAtPrice} currency={product.currency} />
           <div className="relative z-10">
-            <AddToCartButton productId={product.id} productName={product.name} availability={product.availability} size="default" />
+            <AddToCartButton productId={product.id} productName={product.name} availability={product.availability} size="default" variant="outline" />
           </div>
         </div>
       </div>

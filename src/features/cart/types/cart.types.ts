@@ -13,6 +13,8 @@ export interface CartLine {
   category: ProductCategory
   icon: ProductIcon
   tint: string
+  /** Missing on orders placed before product photos existed. */
+  imageUrl?: string | null
   quantity: number
   /** Current price from the catalogue — re-read by the server on every cart fetch. */
   unitPrice: number

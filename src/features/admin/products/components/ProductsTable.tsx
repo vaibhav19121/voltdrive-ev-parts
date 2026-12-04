@@ -22,9 +22,13 @@ const columns = col.columns([
       const Icon = productIcons[row.original.icon]
       return (
       <div className="flex items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: `${row.original.tint}1f`, color: row.original.tint }} aria-hidden>
-          <Icon className="size-4" />
-        </span>
+        {row.original.imageUrl ? (
+          <img src={row.original.imageUrl} alt="" loading="lazy" className="size-8 shrink-0 rounded-md object-cover" />
+        ) : (
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: `${row.original.tint}1f`, color: row.original.tint }} aria-hidden>
+            <Icon className="size-4" />
+          </span>
+        )}
         <div className="min-w-0">
           <Link to={paths.admin.productEdit(row.original.id)} className="block truncate font-medium hover:underline">
             {row.original.name}

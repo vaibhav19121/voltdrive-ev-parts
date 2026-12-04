@@ -32,6 +32,11 @@ const seed: AdminProduct[] = [
   },
 ]
 
+const seedImages = new Map(seed.map((p) => [p.id, p.imageUrl ?? null]))
+
+/** Catalogues saved before products had photos get the seed photo; an admin's own choice (even "none") is kept. */
+const withSeedImage = (p: AdminProduct): AdminProduct => ('imageUrl' in p ? p : { ...p, imageUrl: seedImages.get(p.id) ?? null })
+
 /** "In stock" with zero units left is really out of stock. */
 export const effectiveAvailability = (p: Pick<AdminProduct, 'availability' | 'stock'>): Availability =>
   p.availability === 'in_stock' && p.stock <= 0 ? 'out_of_stock' : p.availability
@@ -54,7 +59,7 @@ const slugify = (value: string) =>
     .replace(/^-|-$/g, '')
 
 export const productsDb = {
-  all: (): AdminProduct[] => readStore(PRODUCTS_KEY, seed),
+  all: (): AdminProduct[] => readStore(PRODUCTS_KEY, seed).map(withSeedImage),
   find: (id: string) => productsDb.all().find((p) => p.id === id),
   /** What shoppers can see and buy. */
   published: (): (Product & { unitsSold: number })[] =>

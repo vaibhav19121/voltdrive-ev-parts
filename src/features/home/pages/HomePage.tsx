@@ -20,7 +20,7 @@ export function HomePage() {
       <ProductRail id="popular-h" title="Most popular" description="What other EV owners are buying right now." filters={{ sort: 'popular' }} viewAllTo={catalogHref(paths.products, { sort: 'popular' })} />
       <ProductRail
         id="deals-h"
-        title="Electrifying deals"
+        title="Offers"
         description="Limited-time prices on selected parts."
         filters={{ onSale: true, sort: 'price_asc' }}
         viewAllTo={catalogHref(paths.products, { onSale: true })}

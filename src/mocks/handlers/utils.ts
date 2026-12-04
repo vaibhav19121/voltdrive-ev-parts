@@ -1,4 +1,5 @@
 import { delay, HttpResponse } from 'msw'
+import type { Role } from '@/app/config/constants'
 import { env } from '@/app/config/env'
 import { db } from '@/mocks/db'
 
@@ -21,9 +22,33 @@ export function getBearer(request: Request) {
  * or the account has been deactivated (deactivation takes effect immediately).
  */
 export function getAuthUser(request: Request) {
-  const userId = db.tokens.resolve(getBearer(request))
-  const user = userId ? db.users.findById(userId) : undefined
+  const token = getBearer(request)
+  const userId = db.tokens.resolve(token)
+  const user = userId ? db.users.findById(userId) : !env.isMocked('auth') ? userFromBackendToken(token) : undefined
   return user?.status === 'active' ? user : undefined
+}
+
+/**
+ * When sign-in is real but this feature is still mocked, trust the backend's JWT for
+ * identity (its signature is checked by the backend, not here: this is dev-only) and
+ * mirror the user into the mock database.
+ */
+function userFromBackendToken(token: string | undefined) {
+  const payload = token?.split('.')[1]
+  if (!payload) return undefined
+  try {
+    const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      sub?: string
+      uid?: string
+      name?: string
+      role?: Role
+      exp?: number
+    }
+    if (!claims.sub || !claims.uid || !claims.role || (claims.exp && claims.exp * 1000 < Date.now())) return undefined
+    return db.users.mirrorExternal({ id: claims.uid, email: claims.sub, name: claims.name ?? claims.sub, role: claims.role })
+  } catch {
+    return undefined
+  }
 }
 
 /** Resolves the caller and checks their role. Returns a ready error response on failure. */

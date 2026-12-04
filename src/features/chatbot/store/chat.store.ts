@@ -14,6 +14,7 @@ interface ChatState {
   replaceSession: (sessionId: string, userId: string | null) => void
   append: (...messages: ChatMessage[]) => void
   update: (id: string, patch: Partial<ChatMessage>) => void
+  remove: (id: string) => void
   reset: () => void
 }
 
@@ -33,12 +34,13 @@ export const useChatStore = create<ChatState>()(
       replaceSession: (sessionId, userId) => set({ sessionId, userId }),
       append: (...messages) => set((s) => ({ messages: [...s.messages, ...messages] })),
       update: (id, patch) => set((s) => ({ messages: s.messages.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
+      remove: (id) => set((s) => ({ messages: s.messages.filter((m) => m.id !== id) })),
       reset: () => set({ sessionId: null, userId: null, messages: [] }),
     }),
     {
       name: 'ev-chat',
       storage: createJSONStorage(() => sessionStorage),
-      partialize: ({ isOpen, sessionId, userId, messages }) => ({ isOpen, sessionId, userId, messages }),
+      partialize: ({ isOpen, sessionId, userId, messages }) => ({ isOpen, sessionId, userId, messages: messages.filter((m) => !m.streaming) }),
     },
   ),
 )

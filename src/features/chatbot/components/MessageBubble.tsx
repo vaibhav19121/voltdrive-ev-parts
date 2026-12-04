@@ -11,7 +11,8 @@ interface MessageBubbleProps {
 export function MessageBubble({ message, onRetry }: MessageBubbleProps) {
   const mine = message.role === 'user'
   return (
-    <li className={cn('flex gap-2', mine && 'justify-end')}>
+    // aria-busy: screen readers wait for the finished reply instead of reading every chunk.
+    <li className={cn('flex gap-2', mine && 'justify-end')} aria-busy={message.streaming || undefined}>
       {!mine && (
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden>
           <Bot className="size-4" />
@@ -27,7 +28,10 @@ export function MessageBubble({ message, onRetry }: MessageBubbleProps) {
           )}
         >
           {/* Plain text only: React escapes it, and nothing from the assistant is ever parsed as HTML. */}
-          <p className="break-words whitespace-pre-wrap">{message.text}</p>
+          <p className="break-words whitespace-pre-wrap">
+            {message.text}
+            {message.streaming && <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-current align-middle opacity-60" aria-hidden />}
+          </p>
           {message.blocks && <ChatBlocks blocks={message.blocks} />}
         </div>
         {message.status === 'failed' && (
